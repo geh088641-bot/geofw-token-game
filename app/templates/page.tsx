@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CheckCircle2, ClipboardList, FileText } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, ClipboardList, FileText } from "lucide-react";
 import { SectionHeader } from "@/components/SectionHeader";
 import { templates } from "@/lib/content";
 
@@ -68,6 +69,13 @@ export default function TemplatesPage() {
             <p className="mt-5 rounded-[8px] border border-amber-100 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
               使用提示：{template.tips}
             </p>
+            <Link
+              href={`/templates/${template.slug}`}
+              className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition hover:bg-black"
+            >
+              查看详情并下载
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </article>
         ))}
       </div>

@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { Wand2 } from "lucide-react";
+import { AiProviderSelect, type AiProvider } from "@/components/AiProviderSelect";
 import { Field, inputClass } from "@/components/FormControls";
 import { ResultPanel } from "@/components/ResultPanel";
 import { SectionHeader } from "@/components/SectionHeader";
+import { generateWithRemoteAi } from "@/lib/clientAi";
 import {
   aiGenerate,
+  formatChecklistResult,
   generatePvChecklist,
   type PvChecklistInput,
 } from "@/lib/generators";
@@ -22,32 +25,51 @@ const initialInput: PvChecklistInput = {
 
 export function PvChecklistTool() {
   const [input, setInput] = useState(initialInput);
+  const [provider, setProvider] = useState<AiProvider>("local");
   const [result, setResult] = useState<PvResult | null>(null);
+  const [aiText, setAiText] = useState("");
+  const [error, setError] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const update = (key: keyof PvChecklistInput, value: string) => {
     setInput((current) => ({ ...current, [key]: value }));
   };
 
   const handleGenerate = async () => {
-    const output = await aiGenerate(input, generatePvChecklist);
-    setResult(output);
+    setError("");
+    setIsGenerating(true);
+
+    try {
+      if (provider === "local") {
+        const output = await aiGenerate(input, generatePvChecklist);
+        setResult(output);
+        setAiText("");
+      } else {
+        const text = await generateWithRemoteAi({
+          provider,
+          task: "生成光伏、风电、储能项目资料清单",
+          input,
+          fallbackPrompt:
+            "请按“所需资料清单、注意事项、常见缺失资料、下一步建议”四个部分输出，内容适合资料员直接复制使用。",
+        });
+        setAiText(text);
+        setResult(null);
+      }
+    } catch (remoteError) {
+      const output = await aiGenerate(input, generatePvChecklist);
+      setResult(output);
+      setAiText("");
+      setError(
+        remoteError instanceof Error
+          ? `${remoteError.message} 已自动回退为本地规则生成。`
+          : "AI 生成失败，已自动回退为本地规则生成。",
+      );
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
-  const copyText = result
-    ? [
-        "所需资料清单",
-        ...result.checklist.map((item) => `- ${item}`),
-        "",
-        "注意事项",
-        ...result.notices.map((item) => `- ${item}`),
-        "",
-        "常见缺失资料",
-        ...result.missing.map((item) => `- ${item}`),
-        "",
-        "下一步建议",
-        ...result.nextSteps.map((item) => `- ${item}`),
-      ].join("\n")
-    : "";
+  const copyText = aiText || (result ? formatChecklistResult("项目资料清单", result) : "");
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-16">
@@ -60,6 +82,7 @@ export function PvChecklistTool() {
       <div className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <section className="rounded-[8px] border border-line bg-white p-6 shadow-sm">
           <div className="grid gap-5">
+            <AiProviderSelect value={provider} onChange={setProvider} />
             <Field label="项目类型">
               <select
                 className={inputClass}
@@ -102,15 +125,30 @@ export function PvChecklistTool() {
           <button
             type="button"
             onClick={handleGenerate}
+            disabled={isGenerating}
             className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-white transition hover:bg-black"
           >
             <Wand2 className="h-4 w-4" aria-hidden="true" />
-            生成资料清单
+            {isGenerating ? "生成中..." : "生成资料清单"}
           </button>
+          {error ? (
+            <p className="mt-4 rounded-[8px] border border-amber-100 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+              {error}
+            </p>
+          ) : null}
         </section>
 
-        <ResultPanel title="生成结果" copyText={copyText}>
-          {result ? (
+        <ResultPanel
+          title="生成结果"
+          copyText={copyText}
+          downloadText={copyText}
+          downloadFilename="project-document-checklist.md"
+        >
+          {aiText ? (
+            <pre className="whitespace-pre-wrap rounded-[8px] bg-mist p-5 text-sm leading-7 text-ink">
+              {aiText}
+            </pre>
+          ) : result ? (
             <div className="grid gap-6">
               <ResultList title="所需资料清单" items={result.checklist} />
               <ResultList title="注意事项" items={result.notices} />

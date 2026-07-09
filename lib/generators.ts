@@ -29,6 +29,28 @@ export async function aiGenerate<TInput, TOutput>(
   return localGenerator(input);
 }
 
+export function formatChecklistResult(
+  title: string,
+  result: ReturnType<typeof generatePvChecklist>,
+) {
+  return [
+    `# ${title}`,
+    "",
+    "## 所需资料清单",
+    ...result.checklist.map((item) => `- ${item}`),
+    "",
+    "## 注意事项",
+    ...result.notices.map((item) => `- ${item}`),
+    "",
+    "## 常见缺失资料",
+    ...result.missing.map((item) => `- ${item}`),
+    "",
+    "## 下一步建议",
+    ...result.nextSteps.map((item) => `- ${item}`),
+    "",
+  ].join("\n");
+}
+
 export function generatePvChecklist(input: PvChecklistInput) {
   const typeMap: Record<string, string[]> = {
     工商业光伏: ["屋顶权属证明", "用电主体营业执照", "屋面荷载复核资料", "用户侧并网接入申请"],

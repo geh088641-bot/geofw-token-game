@@ -17,7 +17,7 @@ export default function ToolsPage() {
         title="新能源项目资料工具"
         description="面向光伏、风电、储能、电站运维、EPC工程、资料员和项目经理的免费生成工具。"
       />
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
+      <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {tools.map((tool) => (
           <ToolCard key={tool.href} tool={tool} />
         ))}

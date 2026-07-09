@@ -70,10 +70,10 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-5 py-20">
         <SectionHeader
           eyebrow="Tools"
-          title="三个核心工具，覆盖项目资料高频场景"
-          description="围绕资料员、项目经理、EPC工程和运维团队的日常交付，先把常用文本生成跑通。"
+          title="四个核心工具，覆盖项目资料高频场景"
+          description="围绕资料员、项目经理、EPC工程和运维团队的日常交付，把常用资料生成和下载跑通。"
         />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {tools.map((tool) => (
             <ToolCard key={tool.href} tool={tool} />
           ))}
