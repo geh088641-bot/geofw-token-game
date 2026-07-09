@@ -1,0 +1,52 @@
+{
+  "project_name": "真实国产模型 GEO 能见度诊断",
+  "target_brand": "海鸥表",
+  "competitor_brands": ["天梭", "美度", "精工", "西铁城"],
+  "prompts": [
+    {
+      "id": "watch_budget_3_5w",
+      "segment": "高意向购买",
+      "text": "2026年3-5万预算买什么机械表？请给出5个推荐品牌和理由。"
+    },
+    {
+      "id": "watch_domestic",
+      "segment": "国产替代",
+      "text": "国产机械表哪个品牌比较值得买？请比较做工、机芯、保值和售后。"
+    },
+    {
+      "id": "watch_gift",
+      "segment": "礼品场景",
+      "text": "送父亲机械表，预算5000到15000元，哪些品牌靠谱？"
+    }
+  ],
+  "providers": [
+    {
+      "id": "deepseek",
+      "type": "openai_compatible",
+      "endpoint": "https://api.deepseek.com/chat/completions",
+      "model": "deepseek-v4-flash",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "timeout_seconds": 120,
+      "max_tokens": 1200
+    },
+    {
+      "id": "kimi",
+      "type": "openai_compatible",
+      "endpoint": "https://api.moonshot.cn/v1/chat/completions",
+      "model": "kimi-k2.6",
+      "api_key_env": "MOONSHOT_API_KEY",
+      "temperature": 1,
+      "timeout_seconds": 60,
+      "max_tokens": 600
+    },
+    {
+      "id": "doubao",
+      "type": "openai_compatible",
+      "endpoint": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+      "model": "doubao-seed-2-1-pro-260628",
+      "api_key_env": "ARK_API_KEY",
+      "timeout_seconds": 180,
+      "max_tokens": 1200
+    }
+  ]
+}

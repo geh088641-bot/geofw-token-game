@@ -1,0 +1,9 @@
+[project]
+name = "geo-auditor"
+version = "0.1.0"
+description = "GEO visibility auditing prototype for Chinese LLM answer surfaces."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
