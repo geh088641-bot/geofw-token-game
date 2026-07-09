@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Wand2 } from "lucide-react";
 import { AiProviderSelect, type AiProvider } from "@/components/AiProviderSelect";
+import { ChecklistDownloadList } from "@/components/ChecklistDownloadList";
 import { Field, inputClass } from "@/components/FormControls";
 import { ResultPanel } from "@/components/ResultPanel";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -52,8 +53,9 @@ export function WindChecklistTool() {
           fallbackPrompt:
             "请按“所需资料清单、注意事项、常见缺失资料、下一步建议”四个部分输出，重点覆盖风资源、核准、风机、道路吊装、集电线路、升压站、并网验收资料。",
         });
+        const localChecklist = await aiGenerate({ ...input, projectType: "风电" }, generatePvChecklist);
         setAiText(text);
-        setResult(null);
+        setResult(localChecklist);
       }
     } catch (remoteError) {
       const output = await aiGenerate({ ...input, projectType: "风电" }, generatePvChecklist);
@@ -134,12 +136,25 @@ export function WindChecklistTool() {
           downloadFilename="wind-document-checklist.md"
         >
           {aiText ? (
-            <pre className="whitespace-pre-wrap rounded-[8px] bg-mist p-5 text-sm leading-7 text-ink">
-              {aiText}
-            </pre>
+            <div className="grid gap-6">
+              <pre className="whitespace-pre-wrap rounded-[8px] bg-mist p-5 text-sm leading-7 text-ink">
+                {aiText}
+              </pre>
+              {result ? (
+                <ChecklistDownloadList
+                  title="材料模板下载"
+                  items={result.checklist}
+                  context={{ ...input, projectType: "风电" }}
+                />
+              ) : null}
+            </div>
           ) : result ? (
             <div className="grid gap-6">
-              <ResultList title="所需资料清单" items={result.checklist} />
+              <ChecklistDownloadList
+                title="所需资料清单"
+                items={result.checklist}
+                context={{ ...input, projectType: "风电" }}
+              />
               <ResultList title="注意事项" items={result.notices} />
               <ResultList title="常见缺失资料" items={result.missing} />
               <ResultList title="下一步建议" items={result.nextSteps} />

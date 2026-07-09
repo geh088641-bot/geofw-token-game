@@ -6,15 +6,17 @@ type DownloadTextButtonProps = {
   filename: string;
   text: string;
   label?: string;
+  mimeType?: string;
 };
 
 export function DownloadTextButton({
   filename,
   text,
   label = "下载",
+  mimeType = "text/markdown;charset=utf-8",
 }: DownloadTextButtonProps) {
   const handleDownload = () => {
-    const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    const blob = new Blob([text], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;

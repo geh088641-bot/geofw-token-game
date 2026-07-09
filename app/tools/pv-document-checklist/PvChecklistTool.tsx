@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Wand2 } from "lucide-react";
 import { AiProviderSelect, type AiProvider } from "@/components/AiProviderSelect";
+import { ChecklistDownloadList } from "@/components/ChecklistDownloadList";
 import { Field, inputClass } from "@/components/FormControls";
 import { ResultPanel } from "@/components/ResultPanel";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -52,8 +53,9 @@ export function PvChecklistTool() {
           fallbackPrompt:
             "请按“所需资料清单、注意事项、常见缺失资料、下一步建议”四个部分输出，内容适合资料员直接复制使用。",
         });
+        const localChecklist = await aiGenerate(input, generatePvChecklist);
         setAiText(text);
-        setResult(null);
+        setResult(localChecklist);
       }
     } catch (remoteError) {
       const output = await aiGenerate(input, generatePvChecklist);
@@ -145,12 +147,25 @@ export function PvChecklistTool() {
           downloadFilename="project-document-checklist.md"
         >
           {aiText ? (
-            <pre className="whitespace-pre-wrap rounded-[8px] bg-mist p-5 text-sm leading-7 text-ink">
-              {aiText}
-            </pre>
+            <div className="grid gap-6">
+              <pre className="whitespace-pre-wrap rounded-[8px] bg-mist p-5 text-sm leading-7 text-ink">
+                {aiText}
+              </pre>
+              {result ? (
+                <ChecklistDownloadList
+                  title="材料模板下载"
+                  items={result.checklist}
+                  context={input}
+                />
+              ) : null}
+            </div>
           ) : result ? (
             <div className="grid gap-6">
-              <ResultList title="所需资料清单" items={result.checklist} />
+              <ChecklistDownloadList
+                title="所需资料清单"
+                items={result.checklist}
+                context={input}
+              />
               <ResultList title="注意事项" items={result.notices} />
               <ResultList title="常见缺失资料" items={result.missing} />
               <ResultList title="下一步建议" items={result.nextSteps} />
