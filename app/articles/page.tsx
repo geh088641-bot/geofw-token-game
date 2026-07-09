@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowRight, Newspaper } from "lucide-react";
 import { SectionHeader } from "@/components/SectionHeader";
 import { articles } from "@/lib/content";
@@ -19,8 +20,9 @@ export default function ArticlesPage() {
       />
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
         {articles.map((article) => (
-          <article
-            key={article.title}
+          <Link
+            key={article.slug}
+            href={`/articles/${article.slug}`}
             className="group rounded-[8px] border border-line bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-soft"
           >
             <div className="mb-8 flex h-11 w-11 items-center justify-center rounded-[8px] bg-mist text-skydeep">
@@ -29,10 +31,10 @@ export default function ArticlesPage() {
             <h2 className="text-2xl font-semibold text-ink">{article.title}</h2>
             <p className="mt-4 leading-8 text-slate-600">{article.summary}</p>
             <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink">
-              阅读摘要
+              阅读并下载资料模板
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
             </span>
-          </article>
+          </Link>
         ))}
       </div>
     </main>
