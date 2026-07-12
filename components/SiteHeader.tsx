@@ -1,19 +1,21 @@
 import Link from "next/link";
 
 const navItems = [
-  { href: "/tools", label: "工具" },
-  { href: "/templates", label: "模板库" },
-  { href: "/articles", label: "文章" },
+  { href: "/game", label: "Play Game" },
+  { href: "/#contract", label: "Contract" },
+  { href: "/#token-rules", label: "Rules" },
+  { href: "/#wallet", label: "Wallet" },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/70 bg-white/85 backdrop-blur-xl">
+    <header className="site-header sticky top-0 z-50 border-b border-white/70 bg-white/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <Link href="/" className="text-sm font-semibold tracking-wide text-ink">
-          光伏风电资料助手
+        <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <img src="/gtt-logo.svg" alt="" className="h-8 w-8 rounded-[8px]" />
+          <span className="hidden sm:inline">Geo Test Token</span>
         </Link>
-        <nav className="flex items-center gap-1 rounded-full border border-line bg-white p-1 text-sm text-slate-600">
+        <nav className="flex max-w-[78vw] items-center gap-1 overflow-x-auto rounded-full border border-line bg-white p-1 text-xs text-slate-600 sm:text-sm">
           {navItems.map((item) => (
             <Link
               key={item.href}

@@ -1,7 +1,11 @@
 packages:
   - "."
 
+overrides:
+  "postcss@<8.5.10": "8.5.16"
+
 allowBuilds:
+  esbuild: true
   sharp: true
 
 onlyBuiltDependencies:
